@@ -115,3 +115,31 @@ describe('AutomataQuestion', () => {
     expect(question.codeContainer.renderTestResults).toHaveBeenCalledWith([]);
   });
 });
+
+describe('AutomataQuestion deadline', () => {
+  const create = (gradingMethod) => new AutomataQuestion({
+    contentType: 'text_and_ide',
+    editorSettings: {},
+    gradingSettings: { gradingMethod, testCases: [] },
+  }, 1, {});
+
+  it('needs a separate notice only for graded tasks', () => {
+    expect(create('byTestCases').needsDeadlineNotice()).toBe(true);
+    expect(create('please_choose').needsDeadlineNotice()).toBe(false);
+  });
+
+  it.each([[false, 2], [true, 1]])('scores a full solution, late=%s, with %d points', (late, score) => {
+    const question = create('byTestCases');
+    question.isLateSubmission = () => late;
+    question.lastGrade = { score: 1 };
+
+    expect(question.getScore()).toBe(score);
+  });
+
+  it('offers the deadline field in the grading settings', async () => {
+    const { default: semantics } = await import('../semantics.json');
+    const grading = semantics.find((field) => field.name === 'gradingSettings');
+
+    expect(grading.fields.map((field) => field.name)).toContain('dueDateGroup');
+  });
+});

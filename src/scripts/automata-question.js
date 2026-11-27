@@ -148,6 +148,16 @@ export default class AutomataQuestion extends H5P.CodeQuestion {
   }
 
   /**
+   * Graph tasks have no test case view of the base class, so graded tasks
+   * need the separate deadline notice.
+   *
+   * @returns {boolean} True for graded tasks.
+   */
+  needsDeadlineNotice() {
+    return Boolean(this.gradingMethod);
+  }
+
+  /**
    * Restores the authored automaton. The graph editor has no workspace
    * snapshots, and the authored model may come from editorSettings rather
    * than the starting code, so the container's initial model is used.
@@ -218,7 +228,8 @@ export default class AutomataQuestion extends H5P.CodeQuestion {
    * @returns {number} Score.
    */
   getScore() {
-    return Math.min((this.lastGrade?.score || 0) * this.maxScore, this.maxScore);
+    const score = Math.min((this.lastGrade?.score || 0) * this.maxScore, this.maxScore);
+    return this.applyLateSubmissionCap(score);
   }
 
   /**

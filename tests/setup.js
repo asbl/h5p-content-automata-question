@@ -74,6 +74,10 @@ globalThis.H5P.CodeQuestion = class extends globalThis.H5P.Question {
 
   removeFeedback() {}
 
+  applyLateSubmissionCap(score) {
+    return this.isLateSubmission?.() ? Math.min(score, this.maxScore / 2) : score;
+  }
+
   addResetButton() {}
 
   resetTask() {}
