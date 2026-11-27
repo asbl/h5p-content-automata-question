@@ -30,12 +30,12 @@
     {
       "machineName": "H5P.CodeQuestion",
       "majorVersion": 6,
-      "minorVersion": 125
+      "minorVersion": 141
     },
     {
       "machineName": "H5P.LibCodeTools",
       "majorVersion": 6,
-      "minorVersion": 101
+      "minorVersion": 106
     },
     {
       "machineName": "H5P.LibAutomataTools",

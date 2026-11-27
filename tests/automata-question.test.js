@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import AutomataQuestion from '../src/scripts/automata-question';
 import AutomataQuestionContainer from '../src/scripts/container/automata-question-container';
@@ -24,6 +24,8 @@ describe('AutomataQuestion', () => {
 
     expect(question.getContainerClass()).toBe(AutomataQuestionContainer);
     expect(question.getCodingLanguage()).toBe('automata');
+    expect(question.hasCheckButton).toBe(true);
+    expect(question.hasRunButton).toBe(true);
     expect(question.getCodeContainerOptions()).toMatchObject({
       automatonType: 'nfa',
       manualInput: 'a',
@@ -67,5 +69,49 @@ describe('AutomataQuestion', () => {
 
     expect(question.getScore()).toBe(2);
     expect(question.renderedRows).toHaveLength(2);
+  });
+
+  it('adds a reset button for tasks without grading', () => {
+    const question = new AutomataQuestion({
+      contentType: 'text_and_ide',
+      editorSettings: {},
+    }, 1, {});
+    question.addResetButton = vi.fn();
+    question.addButtons = vi.fn();
+
+    question.renderButtonsAndTestCases();
+
+    expect(question.addResetButton).toHaveBeenCalledTimes(1);
+    expect(question.addButtons).not.toHaveBeenCalled();
+  });
+
+  it('resets the automata editor to its authored initial model', () => {
+    const question = new AutomataQuestion({ contentType: 'text_and_ide' }, 1, {});
+    const initialModel = { type: 'dfa', alphabet: ['a'], states: [], transitions: [] };
+    const container = {
+      getInitialModel: vi.fn(() => initialModel),
+      setCode: vi.fn(),
+    };
+
+    question.resetCodeContainer(container, '');
+
+    expect(container.setCode).toHaveBeenCalledWith(initialModel);
+  });
+
+  it('discards previous grading results on reset', () => {
+    const question = new AutomataQuestion({ contentType: 'text_and_ide' }, 1, {});
+    question.lastGrade = { score: 1, passed: true };
+    question.passed = true;
+    question.codeContainer = {
+      clearRunOutput: vi.fn(),
+      renderTestResults: vi.fn(),
+    };
+
+    question.resetTask();
+
+    expect(question.getScore()).toBe(0);
+    expect(question.passed).toBe(false);
+    expect(question.codeContainer.clearRunOutput).toHaveBeenCalledTimes(1);
+    expect(question.codeContainer.renderTestResults).toHaveBeenCalledWith([]);
   });
 });

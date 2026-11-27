@@ -74,6 +74,12 @@ globalThis.H5P.CodeQuestion = class extends globalThis.H5P.Question {
 
   removeFeedback() {}
 
+  addResetButton() {}
+
+  resetTask() {}
+
+  resetCodeContainer() {}
+
   setCheckAnswerBusyState() {}
 
   sendAttemptedEvent() {}

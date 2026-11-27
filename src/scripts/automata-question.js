@@ -23,6 +23,8 @@ export default class AutomataQuestion extends H5P.CodeQuestion {
     this.solutionModel = params.gradingSettings?.solutionAutomaton || null;
     this.lastGrade = null;
     this.automataTestRunner = new H5P.AutomataTools.AutomataTestRunner();
+    this.hasCheckButton = Boolean(this.gradingMethod);
+    this.hasRunButton = true;
 
     if (typeof this.isRoot !== 'function') {
       this.isRoot = () => true;
@@ -136,10 +138,44 @@ export default class AutomataQuestion extends H5P.CodeQuestion {
    */
   renderButtonsAndTestCases() {
     if (!this.gradingMethod) {
+      // Without grading there is no check flow, but the task can still be
+      // reset.
+      this.addResetButton();
       return;
     }
 
     this.addButtons();
+  }
+
+  /**
+   * Restores the authored automaton. The graph editor has no workspace
+   * snapshots, and the authored model may come from editorSettings rather
+   * than the starting code, so the container's initial model is used.
+   *
+   * @param {object} container Code container to reset.
+   * @param {string|null} [fallbackCode] Starting code for other containers.
+   * @returns {void}
+   */
+  resetCodeContainer(container, fallbackCode = null) {
+    if (typeof container?.getInitialModel === 'function') {
+      container.setCode(container.getInitialModel());
+      return;
+    }
+
+    super.resetCodeContainer(container, fallbackCode);
+  }
+
+  /**
+   * Resets the task and discards the previous grading results.
+   *
+   * @returns {void}
+   */
+  resetTask() {
+    super.resetTask();
+    this.lastGrade = null;
+    this.passed = false;
+    this.codeContainer?.clearRunOutput?.();
+    this.codeContainer?.renderTestResults?.([]);
   }
 
   /**
