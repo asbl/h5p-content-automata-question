@@ -213,6 +213,10 @@ export default class AutomataQuestion extends H5P.CodeQuestion {
       this.codeContainer.renderTestResults(this.lastGrade.testCases.rows);
       this.answerGiven = true;
       this.passed = this.lastGrade.passed;
+      if (!this.isTaskSolved()) {
+        this.unlockHintsAfterWrongAnswer();
+        this.trackFailedCheck();
+      }
       this.applyScoreFeedback(this.getScore(), this.getMaxScore());
       this.sendAnsweredEvent();
       this.scheduleEvaluationFrameSync();
@@ -230,6 +234,17 @@ export default class AutomataQuestion extends H5P.CodeQuestion {
   getScore() {
     const score = Math.min((this.lastGrade?.score || 0) * this.maxScore, this.maxScore);
     return this.applyLateSubmissionCap(score);
+  }
+
+  /**
+   * Uses the grader's all-or-nothing result instead of the late-capped score,
+   * so an almost-correct automaton still unlocks hints and counts as a failed
+   * attempt.
+   *
+   * @returns {boolean} True when the last graded automaton passed.
+   */
+  isTaskSolved() {
+    return this.lastGrade?.passed === true;
   }
 
   /**

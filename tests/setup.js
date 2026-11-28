@@ -66,6 +66,40 @@ globalThis.H5P.CodeQuestion = class extends globalThis.H5P.Question {
     this.defaultCode = this.params.editorSettings?.startingCode || '';
     this.maxScore = 2;
     this.parentDiv = document.createElement('div');
+    this.failedChecks = 0;
+
+    const hints = params.hintSettings?.hints || [];
+    this.hintCascade = {
+      enabled: params.hintSettings?.enableHints === true && hints.length > 0,
+      unlocked: false,
+      isEnabled() {
+        return this.enabled;
+      },
+      isAvailable() {
+        return this.enabled && this.unlocked;
+      },
+      unlock() {
+        if (this.unlocked) {
+          return false;
+        }
+        this.unlocked = true;
+        return true;
+      },
+    };
+  }
+
+  success() {
+    return (this.lastGrade?.score || 0) > 0;
+  }
+
+  unlockHintsAfterWrongAnswer() {
+    if (this.hintCascade?.isEnabled() && this.hintCascade.unlock()) {
+      this.showButton?.('hint');
+    }
+  }
+
+  trackFailedCheck() {
+    this.failedChecks += 1;
   }
 
   getCodeTesterFactory() {

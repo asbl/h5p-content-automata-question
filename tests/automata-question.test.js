@@ -71,6 +71,75 @@ describe('AutomataQuestion', () => {
     expect(question.renderedRows).toHaveLength(2);
   });
 
+  it('unlocks hints after the first wrong automaton submission', async () => {
+    const question = new AutomataQuestion({
+      contentType: 'text_and_ide',
+      editorSettings: {},
+      gradingSettings: {
+        gradingMethod: 'byTestCases',
+        testCases: [{ input: 'a', expectedAccepted: true }],
+      },
+      hintSettings: {
+        enableHints: true,
+        hints: ['Check the accepting state.'],
+      },
+    }, 1, {});
+
+    question.codeContainer = {
+      getAutomataModel: () => ({
+        type: 'dfa',
+        alphabet: ['a'],
+        states: [
+          { id: 'start', label: 'start', initial: true, accepting: false },
+        ],
+        transitions: [],
+      }),
+      renderTestResults: vi.fn(),
+      getCode: () => '{}',
+    };
+
+    expect(question.hintCascade.isAvailable()).toBe(false);
+
+    await question.checkAction();
+
+    expect(question.getScore()).toBe(0);
+    expect(question.hintCascade.isAvailable()).toBe(true);
+  });
+
+  it('keeps hints locked after a correct automaton submission', async () => {
+    const question = new AutomataQuestion({
+      contentType: 'text_and_ide',
+      editorSettings: {},
+      gradingSettings: {
+        gradingMethod: 'byTestCases',
+        testCases: [{ input: '', expectedAccepted: true }],
+      },
+      hintSettings: {
+        enableHints: true,
+        hints: ['Check the accepting state.'],
+      },
+    }, 1, {});
+
+    question.codeContainer = {
+      getAutomataModel: () => ({
+        type: 'dfa',
+        alphabet: ['a'],
+        states: [
+          { id: 'start', label: 'start', initial: true, accepting: true },
+        ],
+        transitions: [],
+      }),
+      renderTestResults: vi.fn(),
+      getCode: () => '{}',
+    };
+
+    await question.checkAction();
+
+    expect(question.isTaskSolved()).toBe(true);
+    expect(question.hintCascade.isAvailable()).toBe(false);
+    expect(question.failedChecks).toBe(0);
+  });
+
   it('adds a reset button for tasks without grading', () => {
     const question = new AutomataQuestion({
       contentType: 'text_and_ide',
