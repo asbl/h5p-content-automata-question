@@ -24,7 +24,9 @@ export default class AutomataQuestion extends H5P.CodeQuestion {
     this.lastGrade = null;
     this.automataTestRunner = new H5P.AutomataTools.AutomataTestRunner();
     this.hasCheckButton = Boolean(this.gradingMethod);
-    this.hasRunButton = true;
+    // Parsons problems are answer forms: CodeQuestion's super constructor
+    // already disabled the run button for them.
+    this.hasRunButton = this.gradingMethod !== 'parsons';
 
     if (typeof this.isRoot !== 'function') {
       this.isRoot = () => true;
@@ -106,7 +108,7 @@ export default class AutomataQuestion extends H5P.CodeQuestion {
    * @returns {string|null} Normalized grading method.
    */
   normalizeGradingMethod(value) {
-    if (['byTestCases', 'bySolution'].includes(value)) {
+    if (['byTestCases', 'bySolution', 'parsons'].includes(value)) {
       return value;
     }
 
@@ -194,6 +196,11 @@ export default class AutomataQuestion extends H5P.CodeQuestion {
    * @returns {Promise<void>} Resolves after grading.
    */
   async checkAction() {
+    // Parsons problems are graded by the inherited CodeQuestion form logic.
+    if (typeof this.isParsonsQuestion === 'function' && this.isParsonsQuestion()) {
+      return super.checkAction();
+    }
+
     if (!this.gradingMethod || !this.codeContainer) {
       return;
     }
@@ -232,6 +239,11 @@ export default class AutomataQuestion extends H5P.CodeQuestion {
    * @returns {number} Score.
    */
   getScore() {
+    // Parsons problems are graded by the inherited CodeQuestion scoring.
+    if (typeof this.isParsonsQuestion === 'function' && this.isParsonsQuestion()) {
+      return super.getScore();
+    }
+
     const score = Math.min((this.lastGrade?.score || 0) * this.maxScore, this.maxScore);
     return this.applyLateSubmissionCap(score);
   }
@@ -253,6 +265,11 @@ export default class AutomataQuestion extends H5P.CodeQuestion {
    * @returns {object} xAPI result.
    */
   buildResultStatement() {
+    // Parsons answers are the line order; there is no code container to read.
+    if (typeof this.isParsonsQuestion === 'function' && this.isParsonsQuestion()) {
+      return super.buildResultStatement();
+    }
+
     const result = super.buildResultStatement();
     result.response = this.codeContainer?.getCode?.() || '';
     return result;

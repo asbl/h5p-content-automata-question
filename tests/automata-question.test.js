@@ -33,6 +33,25 @@ describe('AutomataQuestion', () => {
     });
   });
 
+  it('accepts the Parsons grading method without a run button', () => {
+    const question = new AutomataQuestion({
+      contentType: 'text_only',
+      gradingSettings: {
+        gradingMethod: 'parsons',
+        parsons: {
+          lines: [
+            { code: 'q0 -> q1 : a' },
+            { code: 'q1 -> q0 : b' },
+          ],
+        },
+      },
+    }, 1, {});
+
+    expect(question.gradingMethod).toBe('parsons');
+    expect(question.hasCheckButton).toBe(true);
+    expect(question.hasRunButton).toBe(false);
+  });
+
   it('grades current container models with AutomataTestRunner', async () => {
     const question = new AutomataQuestion({
       contentType: 'text_and_ide',
